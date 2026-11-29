@@ -1,0 +1,23 @@
+# OPTIONAL (Phase 2): run the honeypot in the background as a systemd *user* service.
+# Install:
+#   mkdir -p ~/.config/systemd/user
+#   cp systemd/honeypot.service ~/.config/systemd/user/
+#   (%h = your home folder. If the project is not at ~/active-deception-honeypot, change the two paths below.)
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now honeypot
+#   journalctl --user -u honeypot -f        (live view)
+[Unit]
+Description=Active Deception Honeypot (fake SSH on 2222)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/active-deception-honeypot
+ExecStart=%h/active-deception-honeypot/.venv/bin/python honeypot.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target
